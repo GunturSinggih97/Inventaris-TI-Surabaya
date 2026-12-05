@@ -1,18 +1,25 @@
+html
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   
-  <!-- 1. Mengatur Judul di Tab Browser -->
   <title>Inventaris TI Surabaya</title>
-  
-  <!-- 2. Mengatur Logo Kecil (Favicon) di Tab Browser -->
-  <link rel="icon" href="logo.png">
+  <meta name="application-name" content="Inventaris TI">
+  <meta name="apple-mobile-web-app-title" content="Inventaris TI">
 
-  <!-- 3. Mempercepat koneksi awal ke server Google Apps Script -->
-  <link rel="dns-prefetch" href="https://script.google.com">
-  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#ffffff">
+  
+  <!-- Menggunakan slash di depan (/logo.png) agar ikon tetap muncul saat membuka /aset/MAC-032 -->
+  <link rel="icon" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+
+  <link rel="dns-prefetch" href="https://google.com">
+  <link rel="preconnect" href="https://google.com" crossorigin>
   <link rel="preconnect" href="https://googleusercontent.com" crossorigin>
 
   <style>
@@ -25,7 +32,6 @@
       background: #ffffff; 
     }
     
-    /* Tampilan loading dengan logo sebelum Apps Script siap */
     #loader {
       position: fixed;
       inset: 0;
@@ -76,15 +82,32 @@
   <div id="loader">
     <div class="logo-wrapper">
       <div class="spinner"></div>
-      <img src="logo.png" alt="Logo Inventaris TI Surabaya" class="logo-img">
+      <img src="/logo.png" alt="Logo Inventaris TI Surabaya" class="logo-img">
     </div>
     <p style="font-size: 14px; font-weight: 500; color: #475569;">Memuat Inventaris TI Surabaya...</p>
   </div>
 
   <iframe 
-    src="https://script.google.com/macros/s/AKfycbzJBThPkiYc1icoodeddynuD6KZpjFBjzD7-yzcytAIekZh8Uua07KkaYEbt2xsLy1r/exec" 
+    id="app-frame"
     allow="camera; microphone; geolocation"
     onload="document.getElementById('loader').style.opacity='0'; setTimeout(()=>document.getElementById('loader').remove(), 300);"
   ></iframe>
+
+  <script>
+    const baseAppUrl = "https://google.com";
+    const path = window.location.pathname;
+    const params = new URLSearchParams(window.location.search);
+    
+    let assetId = params.get("id");
+
+    // Jika dibuka melalui link QR /aset/KODE-ASET, ambil KODE-ASET tersebut
+    if (!assetId && path.startsWith("/aset/")) {
+      assetId = decodeURIComponent(path.replace("/aset/", "").replace(/\/$/, ""));
+    }
+
+    // Kirim kode aset ke dalam iframe Apps Script tanpa meninggalkan Vercel
+    const iframe = document.getElementById("app-frame");
+    iframe.src = assetId ? `${baseAppUrl}?id=${encodeURIComponent(assetId)}` : baseAppUrl;
+  </script>
 </body>
 </html>
