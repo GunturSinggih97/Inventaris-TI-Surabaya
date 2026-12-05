@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/aset/:id",
+      "destination": "/index.html"
+    }
+  ]
+}
